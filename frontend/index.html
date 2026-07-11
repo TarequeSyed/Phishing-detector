@@ -1,342 +1,815 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>AI Phishing Detector</title>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Phishing Detector | Enterprise Security Hub</title>
+  
+  <!-- Modern clean enterprise-standard typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:         #07080d;
-      --panel:      #0d0f17;
-      --panel2:     #12141f;
-      --border:     rgba(255,255,255,0.07);
-      --border-hi:  rgba(255,255,255,0.13);
-      --text:       #e8e6f0;
-      --muted:      #6b6a80;
-      --dim:        #32303f;
-      --red:        #ff4d4d;
-      --red-soft:   rgba(255,77,77,0.12);
-      --amber:      #f59e0b;
-      --amber-soft: rgba(245,158,11,0.12);
-      --green:      #34d399;
-      --blue:       #60a5fa;
-      --blue-soft:  rgba(96,165,250,0.1);
-      --font-ui:   'Syne', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      /* Premium Light Enterprise Palette */
+      --bg:           #f8fafc; /* Cool slate-50 background */
+      --panel:        #ffffff; /* Solid white card */
+      --panel2:       #f1f5f9; /* Card header / bottombar background */
+      --border:       #e2e8f0; /* Crisp light slate border */
+      --border-hi:    #cbd5e1; /* Hover / active border */
+      --text:         #0f172a; /* Deep slate-900 text */
+      --muted:        #475569; /* slate-600 text */
+      --dim:          #94a3b8; /* slate-400 text */
+      
+      /* Severity Accents */
+      --red:          #ef4444; /* red-500 danger */
+      --red-soft:     #fef2f2; /* red-50 background */
+      --amber:        #f59e0b; /* amber-500 warning */
+      --amber-soft:   #fffbeb; /* amber-50 background */
+      --green:        #10b981; /* emerald-500 safe */
+      --green-soft:   #ecfdf5; /* emerald-50 background */
+      --blue:         #3b82f6; /* blue-500 info/brand */
+      --blue-soft:    #eff6ff; /* blue-50 background */
+
+      --font-ui:      'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
     }
 
     html, body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-ui); }
 
     body {
       display: flex; flex-direction: column; align-items: center;
-      padding: 48px 20px 64px; position: relative; overflow-x: hidden;
+      padding: 0 0 80px; position: relative; overflow-x: hidden;
     }
 
+    /* Subtle background grid pattern representing security infrastructure */
     body::before {
-      content: ''; position: fixed; top: -120px; left: 50%;
-      transform: translateX(-50%); width: 700px; height: 400px;
-      background: radial-gradient(ellipse, rgba(96,165,250,0.07) 0%, transparent 65%);
-      pointer-events: none; z-index: 0;
-    }
-
-    body::after {
       content: ''; position: fixed; inset: 0;
-      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.025) 2px, rgba(0,0,0,0.025) 4px);
+      background-image: 
+        radial-gradient(ellipse at top, rgba(59, 130, 246, 0.04) 0%, transparent 65%),
+        linear-gradient(rgba(226, 232, 240, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226, 232, 240, 0.35) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
       pointer-events: none; z-index: 0;
     }
 
-    .header {
-      width: 100%; max-width: 660px;
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 44px; position: relative; z-index: 1;
-    }
-
-    .header-brand { display: flex; align-items: center; gap: 10px; }
-
-    .header-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: var(--blue-soft); border: 1px solid rgba(96,165,250,0.2);
+    /* Navigation Bar */
+    .navbar {
+      position: sticky; top: 0; width: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
+      padding: 16px 24px; z-index: 100;
     }
 
-    .header-title { font-size: 1rem; font-weight: 600; letter-spacing: 0.02em; }
+    .navbar-container {
+      width: 100%; max-width: 960px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
 
-    .header-pill {
-      font-family: var(--font-mono); font-size: 0.62rem;
-      letter-spacing: 0.1em; color: var(--muted);
-      border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px;
+    .navbar-brand { 
+      display: flex; align-items: center; gap: 10px; 
+      text-decoration: none; color: var(--text); 
+      font-weight: 800; font-size: 0.95rem; 
+    }
+
+    .navbar-links { display: flex; align-items: center; gap: 28px; }
+
+    .navbar-links a { 
+      text-decoration: none; color: var(--muted); 
+      font-size: 0.85rem; font-weight: 600; 
+      transition: color 0.2s; 
+    }
+
+    .navbar-links a:hover { color: var(--blue); }
+
+    .navbar-links a.navbar-btn {
+      background: var(--text); color: #ffffff; 
+      padding: 10px 20px; border-radius: 10px; 
+      font-weight: 700; text-decoration: none; 
+      font-size: 0.82rem; transition: background-color 0.2s, box-shadow 0.2s, color 0.2s;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+    }
+
+    .navbar-links a.navbar-btn:hover { 
+      background: #334155; color: #ffffff;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18); 
+    }
+
+    /* Page Container */
+    .container {
+      width: 100%; max-width: 960px;
+      padding: 0 24px;
+      display: flex; flex-direction: column;
+      z-index: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 80px 0 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     h1 {
-      font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700;
-      letter-spacing: -0.04em; line-height: 1.05; text-align: center;
-      margin-bottom: 14px; position: relative; z-index: 1;
+      font-size: clamp(2.4rem, 6vw, 3.4rem); font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1.1; text-align: center;
+      margin-bottom: 18px; color: var(--text);
     }
 
     h1 .accent {
-      background: linear-gradient(90deg, var(--blue) 0%, #a78bfa 100%);
+      background: linear-gradient(135deg, var(--blue) 0%, #6366f1 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
 
     .subtitle {
-      font-size: 0.88rem; color: var(--muted); text-align: center;
-      margin-bottom: 40px; line-height: 1.6; max-width: 380px;
-      position: relative; z-index: 1;
+      font-size: 1.05rem; color: var(--muted); text-align: center;
+      margin-bottom: 24px; line-height: 1.6; max-width: 580px;
     }
 
-    .wrapper { width: 100%; max-width: 660px; position: relative; z-index: 1; }
-
-    .wrapper::before {
-      content: ''; position: absolute; inset: -1px; border-radius: 21px;
-      background: linear-gradient(135deg, rgba(96,165,250,0.15), rgba(167,139,250,0.08), transparent 60%);
-      z-index: 0; pointer-events: none;
+    /* Sections */
+    section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
     }
 
+    .section-title-wrapper {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--blue);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 540px;
+      margin: 10px auto 0;
+      line-height: 1.6;
+    }
+
+    /* Section 1: Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .feature-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.02), 0 2px 4px -1px rgba(15, 23, 42, 0.02);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 20px -3px rgba(15, 23, 42, 0.06), 0 4px 8px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    .feature-icon-wrapper {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--blue-soft); border: 1px solid rgba(59, 130, 246, 0.12);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 0.85rem; color: var(--muted); line-height: 1.6;
+    }
+
+    /* Section 2: How It Works Timeline */
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .timeline::before {
+      content: ''; position: absolute; top: 22px; left: 60px; right: 60px; height: 2px;
+      background: var(--border); z-index: 0;
+    }
+
+    .timeline-step {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      width: 22%; z-index: 1;
+    }
+
+    .timeline-number {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: #ffffff; border: 2px solid var(--border);
+      color: var(--muted); font-family: var(--font-mono); font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; transition: border-color 0.25s, color 0.25s, background-color 0.25s;
+    }
+
+    .timeline-step:hover .timeline-number {
+      border-color: var(--blue); color: #ffffff; background-color: var(--blue);
+    }
+
+    .timeline-step h4 {
+      font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 8px;
+    }
+
+    .timeline-step p {
+      font-size: 0.8rem; color: var(--muted); line-height: 1.5;
+    }
+
+    /* Section 3: Threat Analytics Preview */
+    .analytics-preview {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.03);
+      max-width: 720px; margin: 0 auto;
+    }
+
+    .preview-header {
+      background: var(--panel2);
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-title {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.08em;
+      font-family: var(--font-mono);
+    }
+
+    .preview-body {
+      padding: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--muted);
+      background: #fafafc;
+    }
+
+    .preview-line {
+      display: flex;
+      margin-bottom: 6px;
+    }
+
+    .preview-line span:first-child { color: var(--blue); margin-right: 16px; font-weight: bold; }
+    .preview-line .success { color: var(--green); }
+    .preview-line .danger { color: var(--red); }
+
+    /* Section 4: Scan Tool Card UI */
     .card {
-      position: relative; z-index: 1;
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 20px; overflow: hidden;
+      border-radius: 24px; overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+      max-width: 760px; margin: 0 auto;
     }
 
     .card-topbar {
       display: flex; align-items: center; gap: 6px;
-      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      padding: 16px 24px; border-bottom: 1px solid var(--border);
       background: var(--panel2);
     }
 
     .td { width: 10px; height: 10px; border-radius: 50%; }
-    .td-r { background: #ff5f57; }
-    .td-y { background: #febc2e; }
-    .td-g { background: #28c840; }
+    .td-r { background: #ef4444; opacity: 0.8; }
+    .td-y { background: #f59e0b; opacity: 0.8; }
+    .td-g { background: #10b981; opacity: 0.8; }
 
     .card-topbar-label {
       margin-left: auto; font-family: var(--font-mono);
-      font-size: 0.65rem; color: var(--dim); letter-spacing: 0.06em;
+      font-size: 0.68rem; color: var(--muted); letter-spacing: 0.05em;
+      font-weight: 500;
     }
 
     textarea#emailInput {
-      display: block; width: 100%; min-height: 220px;
+      display: block; width: 100%; min-height: 240px;
       background: transparent; border: none; outline: none;
-      padding: 20px 22px; color: var(--text);
-      font-family: var(--font-mono); font-size: 0.8rem;
-      line-height: 1.9; letter-spacing: 0.01em; resize: vertical;
+      padding: 24px; color: var(--text);
+      font-family: var(--font-mono); font-size: 0.85rem;
+      line-height: 1.8; letter-spacing: 0.01em; resize: vertical;
     }
 
     textarea#emailInput::placeholder { color: var(--dim); }
 
     .card-bottombar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 18px; border-top: 1px solid var(--border);
-      background: var(--panel2); gap: 12px;
+      padding: 16px 24px; border-top: 1px solid var(--border);
+      background: var(--panel2); gap: 16px;
     }
 
-    .threat-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .threat-tags { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .tag {
-      font-family: var(--font-mono); font-size: 0.6rem;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      padding: 3px 9px; border-radius: 5px; border: 1px solid;
+      font-family: var(--font-ui); font-size: 0.72rem;
+      font-weight: 600; letter-spacing: 0.01em;
+      padding: 4px 12px; border-radius: 8px; border: 1px solid;
     }
 
-    .tag-red   { color: var(--red);   border-color: rgba(255,77,77,0.3);   background: var(--red-soft); }
-    .tag-amber { color: var(--amber); border-color: rgba(245,158,11,0.3); background: var(--amber-soft); }
-    .tag-blue  { color: var(--blue);  border-color: rgba(96,165,250,0.3);  background: var(--blue-soft); }
+    .tag-red   { color: #dc2626;   border-color: #fca5a5;   background: var(--red-soft); }
+    .tag-amber { color: #d97706; border-color: #fcd34d; background: var(--amber-soft); }
+    .tag-blue  { color: #2563eb;  border-color: #bfdbfe;  background: var(--blue-soft); }
 
     button[onclick="analyzeEmail()"] {
       display: inline-flex; align-items: center; gap: 8px;
-      background: var(--blue); color: #060810;
-      border: none; border-radius: 10px; padding: 10px 22px;
-      font-family: var(--font-ui); font-size: 0.82rem;
-      font-weight: 600; letter-spacing: 0.03em; cursor: pointer;
-      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-      box-shadow: 0 0 20px rgba(96,165,250,0.25); white-space: nowrap; flex-shrink: 0;
+      background: var(--text); color: #ffffff;
+      border: none; border-radius: 12px; padding: 12px 24px;
+      font-family: var(--font-ui); font-size: 0.85rem;
+      font-weight: 700; letter-spacing: 0.02em; cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); white-space: nowrap; flex-shrink: 0;
     }
 
-    button[onclick="analyzeEmail()"]:hover { background: #93c5fd; box-shadow: 0 0 28px rgba(96,165,250,0.4); }
-    button[onclick="analyzeEmail()"]:active { transform: scale(0.96); }
+    button[onclick="analyzeEmail()"]:hover { 
+      background: #334155; 
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25); 
+    }
+    button[onclick="analyzeEmail()"]:active { transform: scale(0.97); }
 
     .divider {
-      display: flex; align-items: center; gap: 14px;
-      margin: 28px 0; color: var(--dim);
-      font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em;
+      display: flex; align-items: center; gap: 16px;
+      margin: 32px 0; color: var(--dim);
+      font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+      text-transform: uppercase; font-weight: 600;
     }
 
     .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
     #result {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 20px; overflow: hidden;
+      border-radius: 24px; overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+      animation: fadeIn 0.4s ease-out;
+      max-width: 760px; margin: 0 auto;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     #result.hidden { display: none; }
 
     .result-header {
-      padding: 16px 20px; border-bottom: 1px solid var(--border);
-      background: var(--panel2); display: flex; align-items: center; gap: 8px;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      background: var(--panel2); display: flex; align-items: center; justify-content: space-between;
     }
 
+    .result-header-left { display: flex; align-items: center; gap: 10px; }
+
     .result-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--blue); box-shadow: 0 0 6px var(--blue);
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--blue); box-shadow: 0 0 8px var(--blue);
       animation: blink 2s ease-in-out infinite;
     }
 
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
 
     .result-header h2 {
-      font-size: 0.75rem; font-weight: 600;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+    }
+
+    /* Enterprise Slider / Gauge Styles */
+    .slider-container {
+      margin: 24px 24px 16px;
+      padding: 24px;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #riskLevelBadge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-safe { background: var(--green-soft); color: #065f46; border: 1px solid #a7f3d0; }
+    .badge-warning { background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a; }
+    .badge-danger { background: var(--red-soft); color: #991b1b; border: 1px solid #fca5a5; }
+
+    .slider-track-wrapper {
+      position: relative;
+      margin: 24px 0 12px;
+      padding: 0 10px; /* offset for needle overhang */
+    }
+
+    .slider-track {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--green) 0%, var(--amber) 50%, var(--red) 100%);
+      position: relative;
+    }
+
+    .slider-pin {
+      width: 24px;
+      height: 24px;
+      background: #ffffff;
+      border: 4px solid var(--text);
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 0%; /* updated dynamically from script.js */
+      transform: translate(-50%, -50%);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+      transition: left 0.8s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s;
+      cursor: pointer;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 6px;
     }
 
     .scores-row {
       display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
     }
 
     .score-block {
-      padding: 22px 20px; border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 6px;
+      padding: 24px 20px; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      text-align: center; background: #ffffff;
     }
 
     .score-block:last-child { border-right: none; }
 
     .score-block-label {
-      font-family: var(--font-mono); font-size: 0.58rem;
-      text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+      font-family: var(--font-ui); font-size: 0.7rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
     }
 
     .score-block-value {
-      font-family: var(--font-mono); font-size: 1.6rem;
-      font-weight: 500; line-height: 1; color: var(--text);
+      font-family: var(--font-mono); font-size: 1.7rem;
+      font-weight: 700; line-height: 1; color: var(--text);
     }
 
-    #finalScore {
-      background: linear-gradient(90deg, var(--blue), #a78bfa);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text; font-size: 1.9rem; font-weight: 700;
+    #finalScore { color: var(--text); font-size: 1.95rem; }
+    #heuristicScore { color: #d97706; }
+    #urlScore       { color: #dc2626; }
+    #llmScore       { color: #059669; }
+
+    .analysis-section { 
+      padding: 24px; border-top: 1px solid var(--border);
     }
-
-    #heuristicScore { color: var(--amber); }
-    #urlScore       { color: var(--red); }
-    #llmScore       { color: var(--green); }
-
-    .analysis-section { padding: 20px; border-top: 1px solid var(--border); margin-left: 15px;}
 
     .analysis-label {
-      font-family: var(--font-mono); font-size: 0.62rem;
-      text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
-      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-ui); font-size: 0.75rem;
+      font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
     }
 
     .analysis-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
     #llmAnalysis {
-      font-size: 0.85rem; line-height: 1.8; color: #9a99ba;
-      font-family: var(--font-mono);
+      font-size: 0.88rem; line-height: 1.8; color: var(--muted);
+    }
+
+    #llmAnalysis ul {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #llmAnalysis li {
+      position: relative;
+      padding-left: 24px;
+    }
+
+    #llmAnalysis li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--blue);
+      font-weight: 700;
     }
 
     .footer {
-      margin-top: 48px; font-family: var(--font-mono);
-      font-size: 0.65rem; color: var(--dim); letter-spacing: 0.08em;
-      display: flex; gap: 20px; position: relative; z-index: 1;
+      margin-top: 56px; font-family: var(--font-mono);
+      font-size: 0.7rem; color: var(--dim); letter-spacing: 0.05em;
+      display: flex; gap: 24px; position: relative; z-index: 1;
+      justify-content: center;
     }
 
     .footer span::before { content: '// '; color: var(--border-hi); }
 
-    @media (max-width: 540px) {
+    /* Spinner loader animation */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      border-top-color: #ffffff;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsiveness */
+    @media (max-width: 860px) {
+      .features-grid { grid-template-columns: 1fr; gap: 20px; }
+      .timeline { flex-direction: column; gap: 32px; align-items: flex-start; text-align: left; }
+      .timeline::before { display: none; }
+      .timeline-step { flex-direction: row; width: 100%; text-align: left; gap: 16px; align-items: flex-start; }
+      .timeline-number { margin-bottom: 0; flex-shrink: 0; }
+    }
+
+    @media (max-width: 600px) {
       .scores-row { grid-template-columns: repeat(2, 1fr); }
       .score-block { border-bottom: 1px solid var(--border); }
+      .score-block:nth-child(2) { border-right: none; }
+      .score-block:nth-child(3) { border-bottom: none; }
+      .score-block:nth-child(4) { border-bottom: none; border-right: none; }
       .threat-tags { display: none; }
+      .navbar-links { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <div class="header-brand">
-      <div class="header-icon">
+  <!-- Enterprise Sticky Navbar -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="#" class="navbar-brand">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-          <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" stroke="#60a5fa" stroke-width="1.3" stroke-linejoin="round"/>
-          <path d="M9 6V9.5" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/>
-          <circle cx="9" cy="12" r="0.9" fill="#60a5fa"/>
+          <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9 6V9.5" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="9" cy="12" r="1.1" fill="#2563eb"/>
         </svg>
-      </div>
-      <span class="header-title">AI Phishing Detector</span>
-    </div>
-    <span class="header-pill">threat-intel · v2.0</span>
-  </div>
-
-  <h1>Detect <span class="accent">phishing</span><br/>before it's too late.</h1>
-  <p class="subtitle">Paste any suspicious email. Our AI cross-checks heuristics, URL patterns, and semantic signals instantly.</p>
-
-  <div class="wrapper">
-
-    <div class="card">
-      <div class="card-topbar">
-        <div class="td td-r"></div>
-        <div class="td td-y"></div>
-        <div class="td td-g"></div>
-      </div>
-
-      <textarea
-        id="emailInput"
-        placeholder="Paste suspicious email here..."
-      ></textarea>
-
-      <div class="card-bottombar">
-        <div class="threat-tags">
-          <span class="tag tag-red">Spoofing</span>
-          <span class="tag tag-amber">Urgency</span>
-          <span class="tag tag-blue">URL risk</span>
-        </div>
-        <button onclick="analyzeEmail()">
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M8.5 8.5L11.5 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-          Analyze Email
-        </button>
+        AI Phishing Detector
+      </a>
+      <div class="navbar-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#threat-analytics">Threat Analytics</a>
+        <a href="#scan-tool" class="navbar-btn">Run Scan</a>
       </div>
     </div>
+  </nav>
 
-    <div class="divider">analysis result</div>
-
-    <div id="result" class="hidden">
-      <div class="result-header">
-        <div class="result-dot"></div>
-        <h2>Analysis Result</h2>
-      </div>
-
-      <div class="scores-row">
-        <div class="score-block">
-          <span class="score-block-label">Final Score</span>
-          <span class="score-block-value" id="finalScore">—</span>
-        </div>
-        <div class="score-block">
-          <span class="score-block-label">Heuristic</span>
-          <span class="score-block-value" id="heuristicScore">—</span>
-        </div>
-        <div class="score-block">
-          <span class="score-block-label">URL Score</span>
-          <span class="score-block-value" id="urlScore">—</span>
-        </div>
-        <div class="score-block">
-          <span class="score-block-label">LLM Score</span>
-          <span class="score-block-value" id="llmScore">—</span>
-        </div>
-      </div>
-
-      <div class="analysis-section">
-        <div class="analysis-label">LLM Analysis</div>
-        <div id="llmAnalysis"></div>
-      </div>
+  <div class="container">
+    
+    <!-- Hero / Intro -->
+    <div class="hero">
+      <h1>Detect <span class="accent">phishing</span> risks instantly.</h1>
+      <p class="subtitle">A secure intelligence engine designed to intercept email spoofing, link manipulation, and malicious intent patterns.</p>
     </div>
+
+    <!-- Section 1: Features -->
+    <section id="features">
+      <div class="section-title-wrapper">
+        <span class="section-tag">Audit Suite</span>
+        <h2 class="section-title">Multilayer Threat Vectors</h2>
+        <p class="section-desc">We isolate and analyze incoming email payloads using three specialized parallel security logic layers.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" stroke-linejoin="round"/>
+              <path d="M9 17h6M9 12h6M9 7h6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Heuristic Evaluation</h3>
+          <p>Scans text strings against weighted dictionaries of urgency keywords, credentials harvesting attempts, and social engineering patterns.</p>
+        </div>
+        <!-- Feature 2 -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+              <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke-linecap="round"/>
+              <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>URL Threat Risk</h3>
+          <p>Extracts domains to verify domain age, character counts, raw IP addresses, and masks commonly used in spoofing redirects.</p>
+        </div>
+        <!-- Feature 3 -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+              <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" stroke-linejoin="round"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="22.08" x2="12" y2="12" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>AI Reasoning Agent</h3>
+          <p>Queries state-of-the-art Large Language Models using local environment tokens to perform deep semantic threat profiling.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section id="how-it-works">
+      <div class="section-title-wrapper">
+        <span class="section-tag">Analysis Path</span>
+        <h2 class="section-title">Threat Audit Timeline</h2>
+        <p class="section-desc">How our secure framework processes, scores, and logs email samples.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-step">
+          <div class="timeline-number">01</div>
+          <h4>Input Capture</h4>
+          <p>Raw email text is isolated in sandbox memory.</p>
+        </div>
+        <div class="timeline-step">
+          <div class="timeline-number">02</div>
+          <h4>Extract Footprints</h4>
+          <p>URLs and urgency triggers are indexed.</p>
+        </div>
+        <div class="timeline-step">
+          <div class="timeline-number">03</div>
+          <h4>AI Validation</h4>
+          <p>LLM reasons about intent and context.</p>
+        </div>
+        <div class="timeline-step">
+          <div class="timeline-number">04</div>
+          <h4>Persistence</h4>
+          <p>The scan results are logged in secure logs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Threat Analytics -->
+    <section id="threat-analytics">
+      <div class="section-title-wrapper">
+        <span class="section-tag">Audit Logs</span>
+        <h2 class="section-title">Enterprise Analytics Reporting</h2>
+        <p class="section-desc">Scans automatically persist audit trails inside PostgreSQL databases to ensure historic risk indexing.</p>
+      </div>
+
+      <div class="analytics-preview">
+        <div class="preview-header">
+          <div class="preview-title">SYSTEM REPORT LOG // secure_audit_logs.txt</div>
+          <div class="td td-g"></div>
+        </div>
+        <div class="preview-body">
+          <div class="preview-line"><span>[2026-07-11 20:41]</span> Initializing connection to phishing_db... <span class="success">SUCCESS</span></div>
+          <div class="preview-line"><span>[2026-07-11 20:41]</span> Fetching threat dictionary updates... Loaded 52 keywords.</div>
+          <div class="preview-line"><span>[2026-07-11 20:42]</span> SCAN_ID 10931: Processing incoming email payload...</div>
+          <div class="preview-line"><span>[2026-07-11 20:42]</span> SCAN_ID 10931: Heuristics = 10; URL Risk = 30; AI Score = 95.</div>
+          <div class="preview-line"><span>[2026-07-11 20:42]</span> SCAN_ID 10931: Write db.session.add(scan)... <span class="success">COMMITTED</span></div>
+          <div class="preview-line"><span>[2026-07-11 20:42]</span> System status: <span class="success">MONITORING</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Scan Tool (Email Pasting) -->
+    <section id="scan-tool">
+      <div class="section-title-wrapper">
+        <span class="section-tag">Active Scan</span>
+        <h2 class="section-title">Threat Evaluation Hub</h2>
+        <p class="section-desc">Paste the email content below to generate your real-time risk rating dashboard.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-topbar">
+          <div class="td td-r"></div>
+          <div class="td td-y"></div>
+          <div class="td td-g"></div>
+          <span class="card-topbar-label">secure sandbox</span>
+        </div>
+
+        <textarea
+          id="emailInput"
+          placeholder="Paste suspicious email text, headers, or links here..."
+        ></textarea>
+
+        <div class="card-bottombar">
+          <div class="threat-tags">
+            <span class="tag tag-blue">Semantic Audit</span>
+            <span class="tag tag-amber">Heuristics</span>
+            <span class="tag tag-red">Link Scoring</span>
+          </div>
+          <button id="runBtn" onclick="analyzeEmail()">
+            <svg width="14" height="14" viewBox="0 0 13 13" fill="none">
+              <circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8.5 8.5L11.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            Run Analysis
+          </button>
+        </div>
+      </div>
+
+      <div class="divider">analysis feedback</div>
+
+      <div id="result" class="hidden">
+        <div class="result-header">
+          <div class="result-header-left">
+            <div class="result-dot"></div>
+            <h2>Threat Evaluation Dashboard</h2>
+          </div>
+        </div>
+
+        <!-- Enterprise Horizontal Slider/Gauge -->
+        <div class="slider-container">
+          <div class="slider-title">
+            <span>Overall Phishing Risk Level</span>
+            <span id="riskLevelBadge">—</span>
+          </div>
+          <div class="slider-track-wrapper">
+            <div class="slider-track"></div>
+            <div class="slider-pin" id="sliderPin"></div>
+          </div>
+          <div class="slider-labels">
+            <span>SAFE</span>
+            <span>SUSPICIOUS</span>
+            <span>HIGH DANGER</span>
+          </div>
+        </div>
+
+        <div class="scores-row">
+          <div class="score-block">
+            <span class="score-block-label">Final Rating</span>
+            <span class="score-block-value" id="finalScore">—</span>
+          </div>
+          <div class="score-block">
+            <span class="score-block-label">Heuristic</span>
+            <span class="score-block-value" id="heuristicScore">—</span>
+          </div>
+          <div class="score-block">
+            <span class="score-block-label">URL Score</span>
+            <span class="score-block-value" id="urlScore">—</span>
+          </div>
+          <div class="score-block">
+            <span class="score-block-label">AI Agent</span>
+            <span class="score-block-value" id="llmScore">—</span>
+          </div>
+        </div>
+
+        <div class="analysis-section">
+          <div class="analysis-label">AI Forensic Reasoning</div>
+          <div id="llmAnalysis"></div>
+        </div>
+      </div>
+    </section>
 
   </div>
 
   <div class="footer">
-    <span id="year">2025</span>
+    <span id="year">2026</span>
   </div>
 
   <script src="script.js"></script>

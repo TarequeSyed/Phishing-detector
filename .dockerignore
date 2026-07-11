@@ -1,0 +1,35 @@
+# Ignore virtual environments
+venv/
+backend/venv/
+.venv/
+
+# Ignore Python cache and bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Ignore local config and environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore Docker files
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Ignore scratch scripts and editor states
+.vscode/
+.idea/
+practice.py
+url.py
+scratch/
+*.log
