@@ -2,12 +2,9 @@ def combine_scores(heuristic, url, llm):
     """
     Combine all the scores to get uniformed result.
     """
-
-    final_score = (
-        0.4 * heuristic + 
-        0.3 * url + 
-        0.3 * llm
-    )
+    # Use max() so that if any of the three analysis channels detects a severe threat,
+    # it is not diluted/hidden by the other channels.
+    final_score = max(heuristic, url, llm)
 
     if final_score > 100:
         final_score = 100

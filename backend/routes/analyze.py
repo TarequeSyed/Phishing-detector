@@ -34,18 +34,21 @@ def analyze_email():
     final_score = combine_scores(h_score, u_score, llm_s)
 
     # 6. Save scan to database
-    scan = Scan(
-    email_text=email_text,
-    heuristic_score=h_score,
-    url_score=u_score,
-    llm_score=llm_s,
-    final_score=final_score,
-    urls_found=",".join(urls),
-    llm_analysis=explanation
-)
-
-    db.session.add(scan)
-    db.session.commit()
+    try:
+        scan = Scan(
+            email_text=email_text,
+            heuristic_score=h_score,
+            url_score=u_score,
+            llm_score=llm_s,
+            final_score=final_score,
+            urls_found=",".join(urls),
+            llm_analysis=explanation
+        )
+        db.session.add(scan)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print("Warning: Failed to save scan to database:", e)
 
     # 7. Return API response
     return jsonify({

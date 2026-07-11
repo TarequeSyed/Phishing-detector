@@ -11,21 +11,27 @@ def build_prompts(email_text, urls):
     prompt = f"""
     You are a Cybersecurity analyst specializing in phishing detection.
     
-    Analze the following email for phishing indicators.
+    Analyze the following email for phishing indicators.
     
     Look for these signs:
-    - urgent requests
-    - credential harvesting
-    - financial scams
-    -suspicious links
-    - impersonation of trusted companies
-    - generic greetings
+    - Urgent requests / threat of account suspension
+    - Credential harvesting / login links
+    - Financial scams / billing updates
+    - Suspicious links / shorteners / lookalike domains
+    - Impersonation of trusted brands
+    - Generic greetings (e.g. "Dear Customer")
     
     Email Content:
     {email_text}
 
     Extracted URLs:
     {urls}
+
+    Risk Score Guidelines (Be Accurate):
+    - 90-100: Definitive Phishing (clear password resets, account suspension warnings with links, urgent payment requests, or fake login portals).
+    - 50-89: Highly Suspicious (generic brand alerts, urgent notifications, suspicious link combinations, or unverified sender info).
+    - 20-49: Slightly Suspicious (mild urgency, generic greetings, marketing promotions, but no active threat links or harvesting).
+    - 0-19: Safe (normal newsletter, personal message, work update, or friendly email with no calls to action or suspicious requests).
 
     Respond ONLY in this format:
     
@@ -39,7 +45,6 @@ def build_prompts(email_text, urls):
     Explanations:
     Short explanation of why the email is suspicious or safe.
     """
-
     return prompt
 
 API_URL = "https://router.huggingface.co/v1/chat/completions"
@@ -50,7 +55,7 @@ headers = {
 
 def query_llm(prompt):
     payload = {
-        "model": "meta-llama/Meta-Llama-3-8B-Instruct",
+        "model": "meta-llama/Llama-3.1-8B-Instruct",
         "messages": [
             {"role": "user", "content": prompt}
         ],
@@ -58,13 +63,23 @@ def query_llm(prompt):
         "temperature": 0.2
     }
 
-    response = requests.post(API_URL, headers=headers, json=payload)
-    
-    data = response.json()
-
-    text = data["choices"][0]["message"]["content"]
-
-    return text
+    try:
+        response = requests.post(API_URL, headers=headers, json=payload)
+        response.raise_for_status()
+        data = response.json()
+        if "choices" in data and len(data["choices"]) > 0:
+            return data["choices"][0]["message"]["content"]
+        else:
+            print("API response format error:", data)
+            return "Error: Unexpected API response format."
+    except Exception as e:
+        print("API request failed:", e)
+        if 'response' in locals() and response is not None:
+            try:
+                print("Response content:", response.text)
+            except Exception:
+                pass
+        return f"Error: Failed to query LLM. {e}"
 
 def parse_risk_score(text):
     match = re.search(r"Risk\s*score\s*:\s*(\d+)", text, re.IGNORECASE)
