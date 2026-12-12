@@ -16,29 +16,113 @@ A modern, enterprise-grade AI-powered email phishing detector. The application e
 
 ## Probabilistic Calibration Research Lab (`research/`)
 
-Beyond the production email-analysis API, the [`research/`](research/README.md) module implements a rigorous, leakage-free probabilistic ML pipeline for **calibrated phishing risk estimation**:
+Beyond the production email-analysis API, the [`research/`](research/README.md) module implements a leakage-free probabilistic ML pipeline for **calibrated phishing risk estimation**, **domain-grouped evaluation**, and **cross-corpus distribution shift analysis**.
 
-### Workflow & Methodology
-1. **Offline URL Handling & Leakage Audit (`Phase 1`):** Treats URLs strictly as offline strings (zero HTTP/DNS/WHOIS calls), extracts registrable domains (`eTLD+1`) via `tldextract`'s bundled Public Suffix List, and removes domain/text identifiers (`FILENAME`, `URL`, `Domain`, `TLD`, `Title`) and dataset-derived probability proxies (`URLSimilarityIndex`, `TLDLegitimateProb`, `URLCharProb`).
-2. **Domain-Grouped Splitting (`Phase 1`):** Uses `StratifiedGroupKFold` grouped by registrable domain (`60% train / 20% calibration / 20% test`, asserting `0` domain overlap across splits) and fits a standardized Logistic Regression baseline on `train` only while keeping `test` locked.
-3. **Unbiased Calibration Selection (`Phase 2`):** Runs 5-fold domain-grouped CV inside `calibration` to compare `uncalibrated`, `temperature` scaling, `sigmoid` (Platt) scaling, and `isotonic` regression using proper scoring rules (**Log-Loss**, **Brier Score**) and **ECE / MCE**.
-4. **Final Held-Out Evaluation (`Phase 3`):** Evaluates the frozen baseline and winning calibrator once on the held-out `test` split.
-5. **Multi-Corpus Benchmarks, Cross-Corpus Shift & Dashboard:** Benchmarks the 3-phase pipeline across **UCI PhiUSIIL** (`235,795` rows), **Hannousse 2021** (`11,430` rows), and **Vrbančič** (`88,647` rows), evaluates zero-shot transfer of a 20-feature offline URL lexical model across corpora, and visualizes all diagnostics in a Streamlit dashboard.
+### End-to-End 3-Phase Workflow
 
-| Dataset | Grouping | Selected Calibrator | Test Log-Loss (Uncal → Cal) | Test ECE (Uncal → Cal) | Test ROC-AUC |
-| --- | --- | --- | --- | --- | ---: |
-| **UCI PhiUSIIL** | `registrable_domain` | `temperature` | `0.002361 → 0.002247` | `0.000617 → 0.000287` | `0.999980` |
-| **Hannousse (2021)** | `registrable_domain` | `uncalibrated` | `0.300077 → 0.300077` | `0.038505 → 0.038505` | `0.953433` |
-| **Vrbančič (Full)** | `stratified_rows` | `isotonic` | `0.175831 → 0.171266` | `0.014173 → 0.004661` | `0.979586` |
-
-### Quickstart (Research Pipeline & Dashboard)
-```powershell
-pip install -r research/requirements.txt
-python -m unittest discover -s research/tests -p "test_*.py" -v
-streamlit run research/dashboard.py
+```text
+Raw CSV Dataset
+   │
+   ├─► [Offline Leakage Audit]
+   │      • Treat URLs strictly as offline strings (zero HTTP/DNS/WHOIS calls)
+   │      • Extract registrable domain (eTLD+1, IP fallback) via bundled PSL
+   │      • Exclude identifiers (URL, Domain, TLD, FILENAME, Title)
+   │        and dataset-derived probabilities (URLSimilarityIndex, TLDLegitimateProb, URLCharProb)
+   │
+   ├─► [Phase 1: Domain-Grouped Split & Baseline Fit]  (research/run_phase1.py)
+   │      • StratifiedGroupKFold(n_splits=5) grouped by registrable_domain
+   │      • Disjoint 60% train / 20% calibration / 20% test (0 shared domains)
+   │      • Fit StandardScaler + LogisticRegression on train split ONLY
+   │      • Lock test split (test_evaluated = false)
+   │
+   ├─► [Phase 2: Unbiased Calibration Selection]       (research/run_phase2.py)
+   │      • Freeze Phase 1 pipeline (FrozenEstimator)
+   │      • 5-fold domain-grouped CV inside calibration split comparing:
+   │        uncalibrated | temperature scaling | Platt sigmoid | isotonic regression
+   │      • Select winner by lowest CV log-loss (tie-break: Brier, ECE)
+   │      • Fit winning calibrator on full calibration split (test stays locked)
+   │
+   └─► [Phase 3: Single-Shot Held-Out Evaluation]      (research/run_phase3.py)
+          • Assert 0 shared domains between (train ∪ calibration) and test
+          • Evaluate uncalibrated vs. calibrated probabilities once on held-out test
+          • Report Log-Loss, Brier Score, ECE/MCE, ROC-AUC, PR-AUC, Confusion Matrix
 ```
 
-See [`research/README.md`](research/README.md) for CLI entrypoints (`run_phase1.py`, `run_phase2.py`, `run_phase3.py`, `run_benchmarks.py`) and cross-corpus distribution shift findings.
+### Probabilistic ML Formulation
+
+- **Base Classifier:** Standardized binary Logistic Regression (`StandardScaler` + `LogisticRegression(max_iter=1000, random_state=42)`), fit via L2-regularized maximum likelihood to estimate $P(\text{is\_phishing} = 1 \mid x) = \sigma(w^\top x + b)$ from 47 leakage-free structural/content features on UCI PhiUSIIL.
+- **Post-Hoc Calibrators (on frozen base logits $z$):**
+  - **Temperature Scaling (`method="temperature"`):** Single-parameter monotonic rescaling minimizing negative log-likelihood; for binary 1D `decision_function` scores $z$, `scikit-learn` maps $z \to (-z, z)$ under $\text{softmax}(\beta(-z, z)) = \sigma(2\beta z)$, giving effective binary temperature $T_{\text{eff}} = 1 / (2\beta)$.
+  - **Platt / Sigmoid Scaling (`method="sigmoid"`):** Two-parameter logistic recalibration $\sigma(a z + b)$.
+  - **Isotonic Regression (`method="isotonic"`):** Non-parametric monotonic piecewise-constant probability mapping minimizing squared probability error.
+- **Evaluation Rules:** Binary **Log-Loss** (primary CV selection criterion) and **Brier Score** (proper scoring rules), **Expected Calibration Error (ECE)** and **Maximum Calibration Error (MCE)** across 10 equal-width bins, **Reliability Diagrams**, plus **ROC-AUC** and **PR-AUC**.
+
+### Empirical Results & Cross-Corpus Shift
+
+| Dataset | Rows | Features | Grouping | Selected Calibrator | Test Log-Loss (Uncal → Cal) | Test ECE (Uncal → Cal) | Test ROC-AUC |
+| --- | ---: | ---: | --- | --- | --- | --- | ---: |
+| **UCI PhiUSIIL** | 235,795 | 47 | `registrable_domain` | `temperature` ($T_{\text{eff}} = 0.6669$) | `0.002361 → 0.002247` | `0.000617 → 0.000287` (`-53.5%`) | `0.999980` |
+| **Hannousse (2021)** | 11,430 | 87 | `registrable_domain` | `uncalibrated` | `0.300077 → 0.300077` | `0.038505 → 0.038505` | `0.953433` |
+| **Vrbančič (Full)** | 88,647 | 111 | `stratified_rows` | `isotonic` | `0.175831 → 0.171266` | `0.014173 → 0.004661` (`-67.1%`) | `0.979586` |
+
+- **Key takeaways:** Domain-grouped CV prevents overfitting (rejecting isotonic on Hannousse while cutting ECE by `53.5%` via temperature scaling on PhiUSIIL and `67.1%` via isotonic on Vrbančič).
+- **Zero-shot cross-corpus shift (`url_lexical.py`):** A 20-feature offline URL-only model trained on PhiUSIIL achieves `0.9954` ROC-AUC (`0.9942` accuracy) on unseen PhiUSIIL domains, but drops to `0.6519` ROC-AUC (`0.4990` accuracy) on external Hannousse URLs due to shifted URL/HTTPS conventions — motivating target-domain recalibration.
+
+### Repository Directory Tree
+
+```text
+Phishing-detector/
+├── backend/                         # Flask API, heuristic/URL/LLM analyzers, PostgreSQL models
+├── frontend/                        # Production dashboard (index.html, script.js)
+├── research/
+│   ├── .streamlit/config.toml       # Native light theme + dark-slate sidebar styling
+│   ├── artifacts/
+│   │   ├── benchmarks/<dataset>/report.json
+│   │   └── url_lexical/             # Cached offline URL lexical model & transfer metrics
+│   ├── phishing_v2/
+│   │   ├── domains.py               # Offline eTLD+1 extraction via bundled PSL
+│   │   ├── dataset.py               # PhiUSIIL loader, target mapping & leakage exclusions
+│   │   ├── splits.py                # StratifiedGroupKFold splitting & 0-overlap assertions
+│   │   ├── phase1.py                # Train-only standardized Logistic Regression
+│   │   ├── calibration.py           # Proper scoring rules, ECE/MCE & CV calibrator comparison
+│   │   ├── phase2.py                # Calibration split fitting (test stays locked)
+│   │   ├── phase3.py                # Final single-shot held-out test evaluation
+│   │   ├── benchmarks.py            # Multi-dataset & custom CSV 3-phase runner
+│   │   └── url_lexical.py           # 20-feature offline URL transfer & live scanner
+│   ├── tests/                       # 11 automated unit tests across Phases 1–3 & UI logic
+│   ├── dashboard.py                 # 5-page interactive Streamlit dashboard
+│   ├── run_phase1.py                # Phase 1 CLI entrypoint
+│   ├── run_phase2.py                # Phase 2 CLI entrypoint
+│   ├── run_phase3.py                # Phase 3 CLI entrypoint
+│   ├── run_benchmarks.py            # Multi-dataset & URL transfer benchmark runner
+│   ├── requirements.txt             # Research & dashboard dependencies
+│   └── README.md                    # Detailed research module documentation
+├── docker-compose.yml
+├── Dockerfile
+├── requirements.txt
+└── README.md
+```
+
+### How to Run (Research Pipeline & Dashboard)
+
+```powershell
+# Install research dependencies
+pip install -r research/requirements.txt
+
+# Run Phases 1–3 sequentially on UCI PhiUSIIL
+python research/run_phase1.py --download
+python research/run_phase2.py
+python research/run_phase3.py
+
+# Or run all 3 dataset benchmarks + offline URL transfer
+python research/run_benchmarks.py --download
+
+# Run all 11 automated unit tests
+python -m unittest discover -s research/tests -p "test_*.py" -v
+
+# Launch the interactive Streamlit dashboard
+streamlit run research/dashboard.py
+```
 
 ---
 
