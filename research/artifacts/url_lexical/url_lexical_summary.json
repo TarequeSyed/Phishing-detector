@@ -1,0 +1,517 @@
+{
+  "feature_columns": [
+    "url_length",
+    "host_length",
+    "path_length",
+    "query_length",
+    "is_https",
+    "is_domain_ip",
+    "tld_length",
+    "subdomain_count",
+    "letter_ratio",
+    "digit_ratio",
+    "special_ratio",
+    "dot_count",
+    "hyphen_count",
+    "underscore_count",
+    "slash_count",
+    "qmark_count",
+    "equals_count",
+    "at_count",
+    "pct_count",
+    "char_entropy"
+  ],
+  "train_diagnostics": {
+    "train_rows": 141477,
+    "n_features": 20,
+    "n_iter": [
+      16
+    ],
+    "train_log_loss": 0.03158698955719485,
+    "train_brier_score": 0.0060731426501245715,
+    "train_roc_auc": 0.995396903864422
+  },
+  "cal_params": {
+    "beta": 0.5082223210280564,
+    "effective_binary_logit_scale": 1.0164446420561128,
+    "effective_binary_temperature": 0.9838214090805301
+  },
+  "evaluations": {
+    "phiusiil_test": {
+      "rows": 47159,
+      "phishing_rate": 0.42810492164804176,
+      "uncalibrated": {
+        "calibration": {
+          "n_samples": 47159,
+          "log_loss": 0.029625779404469702,
+          "brier_score": 0.005496828975333488,
+          "roc_auc": 0.9954263145789899,
+          "pr_auc": 0.9967845820731605,
+          "ece": 0.0011665953267550018,
+          "mce": 0.44791677849939393,
+          "n_bins": 10,
+          "bins": [
+            {
+              "bin_index": 0,
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 26915,
+              "mean_pred_prob": 0.009325662855885201,
+              "empirical_pos_rate": 0.007876648708898384,
+              "abs_gap": 0.001449014146986817
+            },
+            {
+              "bin_index": 1,
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 233,
+              "mean_pred_prob": 0.1398525603519956,
+              "empirical_pos_rate": 0.13733905579399142,
+              "abs_gap": 0.0025135045580041704
+            },
+            {
+              "bin_index": 2,
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "count": 40,
+              "mean_pred_prob": 0.24344983048469554,
+              "empirical_pos_rate": 0.275,
+              "abs_gap": 0.03155016951530448
+            },
+            {
+              "bin_index": 3,
+              "lower": 0.30000000000000004,
+              "upper": 0.4,
+              "count": 27,
+              "mean_pred_prob": 0.3399695784012391,
+              "empirical_pos_rate": 0.18518518518518517,
+              "abs_gap": 0.15478439321605392
+            },
+            {
+              "bin_index": 4,
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 19,
+              "mean_pred_prob": 0.44795839715539754,
+              "empirical_pos_rate": 0.42105263157894735,
+              "abs_gap": 0.02690576557645019
+            },
+            {
+              "bin_index": 5,
+              "lower": 0.5,
+              "upper": 0.6000000000000001,
+              "count": 9,
+              "mean_pred_prob": 0.5520832215006061,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.44791677849939393
+            },
+            {
+              "bin_index": 6,
+              "lower": 0.6000000000000001,
+              "upper": 0.7000000000000001,
+              "count": 4,
+              "mean_pred_prob": 0.6421323178152079,
+              "empirical_pos_rate": 0.75,
+              "abs_gap": 0.10786768218479215
+            },
+            {
+              "bin_index": 7,
+              "lower": 0.7000000000000001,
+              "upper": 0.8,
+              "count": 7,
+              "mean_pred_prob": 0.7638792817450611,
+              "empirical_pos_rate": 0.8571428571428571,
+              "abs_gap": 0.09326357539779595
+            },
+            {
+              "bin_index": 8,
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 6,
+              "mean_pred_prob": 0.8423988092041009,
+              "empirical_pos_rate": 0.6666666666666666,
+              "abs_gap": 0.1757321425374343
+            },
+            {
+              "bin_index": 9,
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 19899,
+              "mean_pred_prob": 0.9998337980740423,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.00016620192595773187
+            }
+          ]
+        },
+        "classification": {
+          "threshold": 0.5,
+          "accuracy": 0.9942322780381263,
+          "precision": 0.9997992471769134,
+          "recall": 0.9867254445490118,
+          "f1": 0.9932193249239667,
+          "confusion_matrix": {
+            "tn": 26966,
+            "fp": 4,
+            "fn": 268,
+            "tp": 19921
+          }
+        }
+      },
+      "calibrated": {
+        "calibration": {
+          "n_samples": 47159,
+          "log_loss": 0.02960099469869593,
+          "brier_score": 0.005493910887965788,
+          "roc_auc": 0.9954263145789898,
+          "pr_auc": 0.9967845820731605,
+          "ece": 0.0007432126096157131,
+          "mce": 0.4470725707489619,
+          "n_bins": 10,
+          "bins": [
+            {
+              "bin_index": 0,
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 26933,
+              "mean_pred_prob": 0.008765682594761676,
+              "empirical_pos_rate": 0.008131288753573683,
+              "abs_gap": 0.000634393841187993
+            },
+            {
+              "bin_index": 1,
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 215,
+              "mean_pred_prob": 0.13953458323181037,
+              "empirical_pos_rate": 0.11627906976744186,
+              "abs_gap": 0.023255513464368507
+            },
+            {
+              "bin_index": 2,
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "count": 43,
+              "mean_pred_prob": 0.24418018897262445,
+              "empirical_pos_rate": 0.2558139534883721,
+              "abs_gap": 0.011633764515747658
+            },
+            {
+              "bin_index": 3,
+              "lower": 0.30000000000000004,
+              "upper": 0.4,
+              "count": 25,
+              "mean_pred_prob": 0.34462357573317826,
+              "empirical_pos_rate": 0.24,
+              "abs_gap": 0.10462357573317826
+            },
+            {
+              "bin_index": 4,
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 18,
+              "mean_pred_prob": 0.44977559943729084,
+              "empirical_pos_rate": 0.3888888888888889,
+              "abs_gap": 0.060886710548401946
+            },
+            {
+              "bin_index": 5,
+              "lower": 0.5,
+              "upper": 0.6000000000000001,
+              "count": 9,
+              "mean_pred_prob": 0.5529274292510381,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.4470725707489619
+            },
+            {
+              "bin_index": 6,
+              "lower": 0.6000000000000001,
+              "upper": 0.7000000000000001,
+              "count": 4,
+              "mean_pred_prob": 0.6443278832700337,
+              "empirical_pos_rate": 0.75,
+              "abs_gap": 0.10567211672996635
+            },
+            {
+              "bin_index": 7,
+              "lower": 0.7000000000000001,
+              "upper": 0.8,
+              "count": 6,
+              "mean_pred_prob": 0.7614183968494895,
+              "empirical_pos_rate": 0.8333333333333334,
+              "abs_gap": 0.07191493648384384
+            },
+            {
+              "bin_index": 8,
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 7,
+              "mean_pred_prob": 0.8397834341678786,
+              "empirical_pos_rate": 0.7142857142857143,
+              "abs_gap": 0.1254977198821643
+            },
+            {
+              "bin_index": 9,
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 19899,
+              "mean_pred_prob": 0.9998494908579227,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.00015050914207725974
+            }
+          ]
+        },
+        "classification": {
+          "threshold": 0.5,
+          "accuracy": 0.9942322780381263,
+          "precision": 0.9997992471769134,
+          "recall": 0.9867254445490118,
+          "f1": 0.9932193249239667,
+          "confusion_matrix": {
+            "tn": 26966,
+            "fp": 4,
+            "fn": 268,
+            "tp": 19921
+          }
+        }
+      }
+    },
+    "hannousse_external": {
+      "rows": 11430,
+      "phishing_rate": 0.5,
+      "uncalibrated": {
+        "calibration": {
+          "n_samples": 11430,
+          "log_loss": 11.24658862947267,
+          "brier_score": 0.5001368942067917,
+          "roc_auc": 0.6532964853584029,
+          "pr_auc": 0.6086822249353911,
+          "ece": 0.5005237121971079,
+          "mce": 0.7087311106147467,
+          "n_bins": 10,
+          "bins": [
+            {
+              "bin_index": 0,
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 70,
+              "mean_pred_prob": 0.017663963237215235,
+              "empirical_pos_rate": 0.5285714285714286,
+              "abs_gap": 0.5109074653342134
+            },
+            {
+              "bin_index": 1,
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 5,
+              "mean_pred_prob": 0.12946695271787842,
+              "empirical_pos_rate": 0.6,
+              "abs_gap": 0.47053304728212153
+            },
+            {
+              "bin_index": 2,
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "count": 2,
+              "mean_pred_prob": 0.29126888938525336,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.7087311106147467
+            },
+            {
+              "bin_index": 3,
+              "lower": 0.30000000000000004,
+              "upper": 0.4,
+              "count": 4,
+              "mean_pred_prob": 0.3272091737523428,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.6727908262476572
+            },
+            {
+              "bin_index": 4,
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 1,
+              "mean_pred_prob": 0.46639043662662183,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.5336095633733782
+            },
+            {
+              "bin_index": 5,
+              "lower": 0.5,
+              "upper": 0.6000000000000001,
+              "count": 1,
+              "mean_pred_prob": 0.5738324711665371,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.42616752883346287
+            },
+            {
+              "bin_index": 6,
+              "lower": 0.6000000000000001,
+              "upper": 0.7000000000000001,
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_pos_rate": null,
+              "abs_gap": null
+            },
+            {
+              "bin_index": 7,
+              "lower": 0.7000000000000001,
+              "upper": 0.8,
+              "count": 1,
+              "mean_pred_prob": 0.7895578444379738,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.21044215556202617
+            },
+            {
+              "bin_index": 8,
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 2,
+              "mean_pred_prob": 0.8685438713111638,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.13145612868883616
+            },
+            {
+              "bin_index": 9,
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 11344,
+              "mean_pred_prob": 0.9997644645250151,
+              "empirical_pos_rate": 0.4992947813822285,
+              "abs_gap": 0.5004696831427866
+            }
+          ]
+        },
+        "classification": {
+          "threshold": 0.5,
+          "accuracy": 0.4989501312335958,
+          "precision": 0.49947127247092,
+          "recall": 0.9917760279965004,
+          "f1": 0.6643614839125593,
+          "confusion_matrix": {
+            "tn": 35,
+            "fp": 5680,
+            "fn": 47,
+            "tp": 5668
+          }
+        }
+      },
+      "calibrated": {
+        "calibration": {
+          "n_samples": 11430,
+          "log_loss": 11.337617112760809,
+          "brier_score": 0.5001827641575395,
+          "roc_auc": 0.6518936139106846,
+          "pr_auc": 0.6066968356218855,
+          "ece": 0.5005529885177548,
+          "mce": 0.7085395398022472,
+          "n_bins": 10,
+          "bins": [
+            {
+              "bin_index": 0,
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 70,
+              "mean_pred_prob": 0.016703013694796442,
+              "empirical_pos_rate": 0.5285714285714286,
+              "abs_gap": 0.5118684148766321
+            },
+            {
+              "bin_index": 1,
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 5,
+              "mean_pred_prob": 0.12605055331378906,
+              "empirical_pos_rate": 0.6,
+              "abs_gap": 0.4739494466862109
+            },
+            {
+              "bin_index": 2,
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "count": 3,
+              "mean_pred_prob": 0.2914604601977529,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.7085395398022472
+            },
+            {
+              "bin_index": 3,
+              "lower": 0.30000000000000004,
+              "upper": 0.4,
+              "count": 3,
+              "mean_pred_prob": 0.33356005682907347,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.6664399431709265
+            },
+            {
+              "bin_index": 4,
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 1,
+              "mean_pred_prob": 0.4658394469977148,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.5341605530022853
+            },
+            {
+              "bin_index": 5,
+              "lower": 0.5,
+              "upper": 0.6000000000000001,
+              "count": 1,
+              "mean_pred_prob": 0.5750284580144852,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.4249715419855148
+            },
+            {
+              "bin_index": 6,
+              "lower": 0.6000000000000001,
+              "upper": 0.7000000000000001,
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_pos_rate": null,
+              "abs_gap": null
+            },
+            {
+              "bin_index": 7,
+              "lower": 0.7000000000000001,
+              "upper": 0.8,
+              "count": 1,
+              "mean_pred_prob": 0.7931480217507378,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.20685197824926216
+            },
+            {
+              "bin_index": 8,
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 2,
+              "mean_pred_prob": 0.8720422602647462,
+              "empirical_pos_rate": 1.0,
+              "abs_gap": 0.12795773973525382
+            },
+            {
+              "bin_index": 9,
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 11344,
+              "mean_pred_prob": 0.9997860793795411,
+              "empirical_pos_rate": 0.4992947813822285,
+              "abs_gap": 0.5004912979973126
+            }
+          ]
+        },
+        "classification": {
+          "threshold": 0.5,
+          "accuracy": 0.4989501312335958,
+          "precision": 0.49947127247092,
+          "recall": 0.9917760279965004,
+          "f1": 0.6643614839125593,
+          "confusion_matrix": {
+            "tn": 35,
+            "fp": 5680,
+            "fn": 47,
+            "tp": 5668
+          }
+        }
+      }
+    }
+  }
+}

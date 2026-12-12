@@ -1,0 +1,16 @@
+# Local dataset downloads and heavy intermediate artifacts
+data/*.csv
+data/*.zip
+artifacts/phase1/
+artifacts/phase2/
+artifacts/phase3/
+artifacts/benchmarks/*/model_bundle.joblib
+artifacts/benchmarks/custom_*/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Personal local notes/logs (never commit)
+LOCAL_DEV_LOG.md
+*.local.md
+*.local.log
