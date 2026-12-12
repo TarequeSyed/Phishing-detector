@@ -10,6 +10,35 @@ A modern, enterprise-grade AI-powered email phishing detector. The application e
 *   **AI Engine**: Hugging Face Inference Providers API (`meta-llama/Llama-3.1-8B-Instruct`).
 *   **Database**: PostgreSQL (`phishing_db`) for audit trails and scans persistent logging.
 *   **Dockerization**: Multi-container stack managed via Docker Compose.
+*   **Calibration Research Lab (`research/`)**: Offline, domain-grouped probabilistic phishing calibration pipeline (`Phases 1–3`), multi-corpus benchmark suite, and interactive Streamlit dashboard.
+
+---
+
+## Probabilistic Calibration Research Lab (`research/`)
+
+Beyond the production email-analysis API, the [`research/`](research/README.md) module implements a rigorous, leakage-free probabilistic ML pipeline for **calibrated phishing risk estimation**:
+
+### Workflow & Methodology
+1. **Offline URL Handling & Leakage Audit (`Phase 1`):** Treats URLs strictly as offline strings (zero HTTP/DNS/WHOIS calls), extracts registrable domains (`eTLD+1`) via `tldextract`'s bundled Public Suffix List, and removes domain/text identifiers (`FILENAME`, `URL`, `Domain`, `TLD`, `Title`) and dataset-derived probability proxies (`URLSimilarityIndex`, `TLDLegitimateProb`, `URLCharProb`).
+2. **Domain-Grouped Splitting (`Phase 1`):** Uses `StratifiedGroupKFold` grouped by registrable domain (`60% train / 20% calibration / 20% test`, asserting `0` domain overlap across splits) and fits a standardized Logistic Regression baseline on `train` only while keeping `test` locked.
+3. **Unbiased Calibration Selection (`Phase 2`):** Runs 5-fold domain-grouped CV inside `calibration` to compare `uncalibrated`, `temperature` scaling, `sigmoid` (Platt) scaling, and `isotonic` regression using proper scoring rules (**Log-Loss**, **Brier Score**) and **ECE / MCE**.
+4. **Final Held-Out Evaluation (`Phase 3`):** Evaluates the frozen baseline and winning calibrator once on the held-out `test` split.
+5. **Multi-Corpus Benchmarks, Cross-Corpus Shift & Dashboard:** Benchmarks the 3-phase pipeline across **UCI PhiUSIIL** (`235,795` rows), **Hannousse 2021** (`11,430` rows), and **Vrbančič** (`88,647` rows), evaluates zero-shot transfer of a 20-feature offline URL lexical model across corpora, and visualizes all diagnostics in a Streamlit dashboard.
+
+| Dataset | Grouping | Selected Calibrator | Test Log-Loss (Uncal → Cal) | Test ECE (Uncal → Cal) | Test ROC-AUC |
+| --- | --- | --- | --- | --- | ---: |
+| **UCI PhiUSIIL** | `registrable_domain` | `temperature` | `0.002361 → 0.002247` | `0.000617 → 0.000287` | `0.999980` |
+| **Hannousse (2021)** | `registrable_domain` | `uncalibrated` | `0.300077 → 0.300077` | `0.038505 → 0.038505` | `0.953433` |
+| **Vrbančič (Full)** | `stratified_rows` | `isotonic` | `0.175831 → 0.171266` | `0.014173 → 0.004661` | `0.979586` |
+
+### Quickstart (Research Pipeline & Dashboard)
+```powershell
+pip install -r research/requirements.txt
+python -m unittest discover -s research/tests -p "test_*.py" -v
+streamlit run research/dashboard.py
+```
+
+See [`research/README.md`](research/README.md) for CLI entrypoints (`run_phase1.py`, `run_phase2.py`, `run_phase3.py`, `run_benchmarks.py`) and cross-corpus distribution shift findings.
 
 ---
 
